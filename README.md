@@ -6,11 +6,11 @@ Ce projet a été réalisé dans le cadre de l’apprentissage de l’algorithmi
 
 L’objectif était de créer une application qui affiche une liste de produits, permet de les rechercher, de les trier selon plusieurs algorithmes et d’accéder à la fiche détaillée d’un produit.
 
-## Ce que j’ai développé
+## Ce que qu'ont à développé
 
-J’ai commencé par créer une base de données simple de produits avec leurs informations principales : nom, catégorie, prix, description et stock. Ensuite, j’ai ajouté une barre de recherche pour filtrer les produits selon le nom, la catégorie ou le numéro.
+On n'a commencé par créer une base de données simple de produits avec leurs informations principales : nom, catégorie, prix, description et stock. Ensuite, j’ai ajouté une barre de recherche pour filtrer les produits selon le nom, la catégorie ou le numéro.
 
-Ensuite, j’ai implémenté plusieurs algorithmes de tri :
+Ensuite, on n'a implémenté plusieurs algorithmes de tri :
 
 - tri par insertion
 - tri rapide
@@ -18,13 +18,13 @@ Ensuite, j’ai implémenté plusieurs algorithmes de tri :
 
 Ces algorithmes ont été utilisés pour trier les produits selon leur prix. J’ai également ajouté un affichage du temps d’exécution pour comparer le comportement de chaque algorithme dans des conditions réelles.
 
-Enfin, j’ai ajouté une page de détail pour chaque produit afin d’afficher plus d’informations sur un élément sélectionné. J’ai aussi mis en place une navigation simple entre la liste et la fiche produit en utilisant l’URL.
+Enfin, on n'a ajouté une page de détail pour chaque produit afin d’afficher plus d’informations sur un élément sélectionné. J’ai aussi mis en place une navigation simple entre la liste et la fiche produit en utilisant l’URL.
 
 ## Rôle des algorithmes
 
 Les algorithmes de tri m’ont permis de comprendre les différences entre plusieurs méthodes de traitement de données. J’ai pu voir que certains algorithmes sont plus simples à mettre en place, tandis que d’autres sont plus efficaces sur de grands ensembles de données.
 
-Ce projet m’a donc aidé à mieux comprendre :
+Ce projet nous a donc aidé à mieux comprendre :
 
 - la différence entre les méthodes de tri,
 - la notion de complexité algorithmique,
@@ -42,4 +42,4 @@ Ce projet m’a donc aidé à mieux comprendre :
 
 ## Conclusion
 
-Ce projet m’a permis d’appliquer les notions apprises en cours dans un cas concret. J’ai pu voir comment les algorithmes, les structures de données et le traitement de données peuvent être utilisés dans une application web simple. C’était une bonne manière d’associer théorie et pratique.
+Ce projet nous à permis d’appliquer les notions apprises en cours dans un cas concret. J’ai pu voir comment les algorithmes, les structures de données et le traitement de données peuvent être utilisés dans une application web simple. C’était une bonne manière d’associer théorie et pratique.
