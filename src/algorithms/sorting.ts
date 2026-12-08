@@ -1,14 +1,15 @@
-// Insertion sort insère chaque élément à sa place dans la partie déjà triée du tableau.
+// cette fonction insère chaque élément à sa place dans le tableau trié
 export function insertionSort<T>(
   arr: T[],
   compare: (a: T, b: T) => number
 ): T[] {
+	// la copie [...arr] est utilisée pour éviter de modifier le tableau original
 	const sorted = [...arr]
 
 	for (let index = 1; index < sorted.length; index += 1) {
 		const current = sorted[index]
 		let position = index - 1
-
+		// on utilise ici  encore une boucle while pour continuer à déplacer les éléments tant que la position est valide et que l'élément courant est plus petit que l'élément à la position actuelle
 		while (position >= 0 && compare(sorted[position], current) > 0) {
 			sorted[position + 1] = sorted[position]
 			position -= 1
@@ -20,7 +21,7 @@ export function insertionSort<T>(
 	return sorted
 }
 
-// Quick sort divise le tableau en sous-tableaux autour d'un pivot et trie récursivement les sous-tableaux.
+// cette fonction divise le tableau en sous-tableaux autour d'un pivot et trie récursivement les sous-tableaux
 export function quickSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 	if (arr.length < 2) return [...arr]
 
@@ -35,10 +36,11 @@ export function quickSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 		else right.push(arr[index])
 	}
 
+	// a gauche du pivot, on met les éléments plus petits ou égaux, à droite les éléments plus grands
 	return [...quickSort(left, compare), pivot, ...quickSort(right, compare)]
 }
 
-// Merge sort divise le tableau en deux, trie chaque moitié récursivement, puis fusionne les moitiés triées.
+// cette fonction divise le tableau en deux, trie chaque moitié récursivement, puis fusionne les moitiés triées
 export function mergeSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 	if (arr.length < 2) return [...arr]
 
@@ -48,8 +50,9 @@ export function mergeSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 	const merged: T[] = []
 	let leftIndex = 0
 	let rightIndex = 0
-
+	// on utilise une boucle while pour continuer à fusionner tant qu'il reste des éléments dans les deux moitiés
 	while (leftIndex < left.length && rightIndex < right.length) {
+		// on compare les éléments des deux moitiés et on ajoute le plus petit à la liste fusionnée
 		if (compare(left[leftIndex], right[rightIndex]) <= 0) {
 			merged.push(left[leftIndex])
 			leftIndex += 1
@@ -58,6 +61,6 @@ export function mergeSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 			rightIndex += 1
 		}
 	}
-
+	// on concatène les éléments restants de la moitié gauche ou droite à la liste fusionnée
 	return [...merged, ...left.slice(leftIndex), ...right.slice(rightIndex)]
 }

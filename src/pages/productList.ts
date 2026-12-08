@@ -8,7 +8,7 @@ export function renderProductList(container: HTMLElement): void {
 		<main>
 			<h1>Liste des produits</h1>
 			<label for="product-search">Rechercher par nom, catégorie ou numéro</label>
-			<input id="product-search" type="search">
+			<input id="product-search" type="search" placeholder="Rechercher un produit..." aria-label="Rechercher un produit" />
 			<label for="sort-algorithm">Algorithme de tri</label>
 			<select id="sort-algorithm">
 			<option value="insertion">Tri par insertion</option>
@@ -22,7 +22,8 @@ export function renderProductList(container: HTMLElement): void {
 	`;
 
   const searchInput =
-    container.querySelector<HTMLInputElement>("#product-search")!;
+  // le ! signifie que l'element existe vraiment 
+    container.querySelector<HTMLInputElement>("#product-search")!; 
   const algorithmSelect =
     container.querySelector<HTMLSelectElement>("#sort-algorithm")!;
   const resultCount = container.querySelector<HTMLParagraphElement>(
@@ -34,9 +35,11 @@ export function renderProductList(container: HTMLElement): void {
     container.querySelector<HTMLParagraphElement>("#execution-time")!;
 
   const updateResults = (): void => {
+    // j'utilise le .trim() pour enlever les espaces au début et à la fin de la recherche
     const searchText = searchInput.value.trim().toLocaleLowerCase("fr");
     const matchingProducts: Product[] = [];
 
+    // pour chaque produit, il crée trois valeurs recherchables
     for (const product of products) {
       const searchableValues = [
         product.name.toLocaleLowerCase("fr"),
@@ -46,6 +49,7 @@ export function renderProductList(container: HTMLElement): void {
       let isMatch = searchText === "";
 
       for (const value of searchableValues) {
+        // la je verifie avec un if que le texte recherché est bien dans la valeur recherchable
         if (value.includes(searchText)) {
           isMatch = true;
           break;
@@ -59,7 +63,7 @@ export function renderProductList(container: HTMLElement): void {
 
     let sortedProducts: Product[];
     const start = performance.now();
-
+    // Choix de l'algorithme de tri en fonction de la sélection de l'utilisateur
     switch (algorithmSelect.value) {
       case "quick":
         sortedProducts = quickSort(matchingProducts, compareByPrice);
@@ -73,7 +77,9 @@ export function renderProductList(container: HTMLElement): void {
 
     const end = performance.now();
     const duration = end - start;
+    // toFixed(2) pour arrondir à 2 décimales apres la virgule
     executionTime.textContent = `Temps de tri : ${duration.toFixed(2)} ms`;
+    // je vide la liste des résultats avant de les afficher
     resultList.replaceChildren();
     for (const product of sortedProducts) {
       const item = document.createElement("li");
@@ -95,6 +101,7 @@ export function renderProductList(container: HTMLElement): void {
       detailLink.href = `/product/${product.id}`;
       detailLink.textContent = "Voir le détail";
       detailLink.addEventListener("click", (event) => {
+        // On utilise preventDefault() qui empêche le navigateur de suivre le lien et de recharger la page
         event.preventDefault();
         navigate(`/product/${product.id}`, container);
       });
@@ -109,7 +116,7 @@ export function renderProductList(container: HTMLElement): void {
       );
       resultList.append(item);
     }
-
+    // facon rapide de choisir le texte à afficher en fonction du nombre de résultats
     resultCount.textContent =
       searchText === ""
         ? `${matchingProducts.length} produits`
