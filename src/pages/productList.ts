@@ -1,5 +1,10 @@
 import { products } from "../data/products";
 import { insertionSort, mergeSort, quickSort } from "../algorithms/sorting";
+import { linearSearch } from "../algorithms/search";
+import { patch } from "../algorithms/diff";
+import { h } from "../framework/vdom";
+import { render } from "../framework/renderer";
+import type { VNode } from "../framework/vdom";
 import type { Product } from "../types";
 import { navigate } from "../router/stackRouter";
 
@@ -17,7 +22,7 @@ export function renderProductList(container: HTMLElement): void {
 			</select>
 			<p id="search-result-count" aria-live="polite"></p>
 			<p id="execution-time" aria-live="polite">Temps de tri : pas encore mesuré</p>
-			<ul id="product-results"></ul>
+			<div id="product-results"></div>
 		</main>
 	`;
 
@@ -30,7 +35,8 @@ export function renderProductList(container: HTMLElement): void {
     "#search-result-count",
   )!;
   const resultList =
-    container.querySelector<HTMLUListElement>("#product-results")!;
+    container.querySelector<HTMLDivElement>("#product-results")!;
+  let currentList: VNode | null = null;
   const executionTime =
     container.querySelector<HTMLParagraphElement>("#execution-time")!;
 
@@ -39,25 +45,37 @@ export function renderProductList(container: HTMLElement): void {
     const searchText = searchInput.value.trim().toLocaleLowerCase("fr");
     const matchingProducts: Product[] = [];
 
-    // pour chaque produit, il crée trois valeurs recherchables
-    for (const product of products) {
-      const searchableValues = [
-        product.name.toLocaleLowerCase("fr"),
-        product.category.toLocaleLowerCase("fr"),
-        String(product.id),
-      ];
-      let isMatch = searchText === "";
-
-      for (const value of searchableValues) {
-        // la je verifie avec un if que le texte recherché est bien dans la valeur recherchable
-        if (value.includes(searchText)) {
-          isMatch = true;
-          break;
-        }
+    const searchedId = Number(searchText);
+    if (searchText !== "" && Number.isInteger(searchedId)) {
+      const ids: number[] = [];
+      for (const product of products) {
+        ids.push(product.id);
       }
+      const index = linearSearch(ids, searchedId);
+      if (index !== -1) {
+        matchingProducts.push(products[index]);
+      }
+    } else {
+      // pour chaque produit, il crée trois valeurs recherchables
+      for (const product of products) {
+        const searchableValues = [
+          product.name.toLocaleLowerCase("fr"),
+          product.category.toLocaleLowerCase("fr"),
+          String(product.id),
+        ];
+        let isMatch = searchText === "";
 
-      if (isMatch) {
-        matchingProducts.push(product);
+        for (const value of searchableValues) {
+          // la je verifie avec un if que le texte recherché est bien dans la valeur recherchable
+          if (value.includes(searchText)) {
+            isMatch = true;
+            break;
+          }
+        }
+
+        if (isMatch) {
+          matchingProducts.push(product);
+        }
       }
     }
 
@@ -79,49 +97,41 @@ export function renderProductList(container: HTMLElement): void {
     const duration = end - start;
     // toFixed(2) pour arrondir à 2 décimales apres la virgule
     executionTime.textContent = `Temps de tri : ${duration.toFixed(2)} ms`;
-    // je vide la liste des résultats avant de les afficher
-    resultList.replaceChildren();
+    const items: VNode[] = [];
     for (const product of sortedProducts) {
-      const item = document.createElement("li");
-      const idCell = document.createElement("td");
-      const nameCell = document.createElement("td");
-      const categoryCell = document.createElement("td");
-      const priceCell = document.createElement("td");
-      const stockCell = document.createElement("td");
-      const detailCell = document.createElement("td");
-      idCell.textContent = String(product.id);
-      nameCell.textContent = product.name;
-      categoryCell.textContent = product.category;
-      priceCell.textContent = product.price.toLocaleString("fr-FR", {
-        style: "currency",
-        currency: "EUR",
-      });
-      stockCell.textContent = String(product.stock);
-      const detailLink = document.createElement("a");
-      detailLink.href = `/product/${product.id}`;
-      detailLink.textContent = "Voir le détail";
-      detailLink.addEventListener("click", (event) => {
-        // On utilise preventDefault() qui empêche le navigateur de suivre le lien et de recharger la page
-        event.preventDefault();
-        navigate(`/product/${product.id}`, container);
-      });
-      detailCell.append(detailLink);
-      item.append(
-        idCell,
-        nameCell,
-        categoryCell,
-        priceCell,
-        stockCell,
-        detailCell,
+      items.push(
+        h("li", null, [
+          h("td", null, [product.id]),
+          h("td", null, [product.name]),
+          h("td", null, [product.category]),
+          h("td", null, [product.price.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })]),
+          h("td", null, [product.stock]),
+          h("td", null, [h("a", { href: `/product/${product.id}` }, ["Voir le détail"])]),
+        ]),
       );
-      resultList.append(item);
     }
+    const newList = h("ul", null, items);
+
+    if (currentList === null) {
+      resultList.appendChild(render(newList));
+    } else {
+      patch(resultList, currentList, newList, 0);
+    }
+    currentList = newList;
     // facon rapide de choisir le texte à afficher en fonction du nombre de résultats
     resultCount.textContent =
       searchText === ""
         ? `${matchingProducts.length} produits`
         : `${matchingProducts.length} résultat${matchingProducts.length > 1 ? "s" : ""}`;
   };
+
+  resultList.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    if (target.tagName === "A") {
+      event.preventDefault();
+      navigate(target.getAttribute("href")!, container);
+    }
+  });
 
   searchInput.addEventListener("input", updateResults);
   updateResults();

@@ -1,4 +1,5 @@
 import type { VNode } from '../framework/vdom'
+import { render } from '../framework/renderer'
 
 type VNodeValue = VNode | string | number | null | undefined
 
@@ -12,5 +13,34 @@ export function diff(oldNode: VNodeValue, newNode: VNodeValue): boolean {
 	// si l'un des deux noeuds est une chaîne de caractères ou un nombre, alors ils sont différents	
 	if (typeof oldNode !== 'object' || typeof newNode !== 'object') return true
 
+	if (JSON.stringify(oldNode.props) !== JSON.stringify(newNode.props)) return true
+
 	return oldNode.tag !== newNode.tag
+}
+
+export function patch(parent: Node, oldNode: VNodeValue, newNode: VNodeValue, index = 0): void {
+	const element = parent.childNodes[index]
+
+	if (element === undefined) {
+		parent.appendChild(render(newNode))
+		return
+	}
+
+	if (diff(oldNode, newNode)) {
+		parent.replaceChild(render(newNode), element)
+		return
+	}
+
+	if (oldNode == null || newNode == null || typeof oldNode !== 'object' || typeof newNode !== 'object') return
+
+	const oldChildren = oldNode.children ?? []
+	const newChildren = newNode.children ?? []
+
+	for (let i = 0; i < newChildren.length; i += 1) {
+		patch(element, oldChildren[i], newChildren[i], i)
+	}
+
+	for (let i = oldChildren.length - 1; i >= newChildren.length; i -= 1) {
+		element.removeChild(element.childNodes[i])
+	}
 }

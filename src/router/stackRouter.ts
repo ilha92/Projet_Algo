@@ -1,3 +1,4 @@
+import { renderHome } from "../pages/home";
 import { renderProductList } from "../pages/productList";
 import { renderProductDetail } from "../pages/productDetail";
 
@@ -7,16 +8,19 @@ export function renderRoute(container: HTMLElement): void {
   const currentPath = routeStack[routeStack.length - 1] ?? "/";
 
   if (currentPath === "/" || currentPath === "") {
+    renderHome(container);
+    return;
+  }
+
+  if (currentPath === "/products") {
     renderProductList(container);
     return;
   }
-  // cette expresson utilise une regex pour vérifier si le chemin correspond à la route d'un produit avec un identifiant numérique
-     // ^ : debut de l'adresse, \/ : le caractère /, product : le mot product, \/ : le caractère /, (\d+) : un ou plusieurs chiffres capturés dans un groupe, $ : fin de l'adresse
-  const match = currentPath.match(/^\/product\/(\d+)$/);
+  const params = match("/product/:id", currentPath);
 
   // on affiche le produit   
-  if (match) {
-    const productId = Number(match[1]);
+  if (params) {
+    const productId = Number(params.id);
     // sa pertmet ensuite d'appeler cette fonction qui retourne le produit correspondant à l'identifiant et de l'afficher dans le container
     renderProductDetail(container, productId);
     return;
@@ -25,10 +29,32 @@ export function renderRoute(container: HTMLElement): void {
   container.innerHTML = `
     <main>
       <h1>Page introuvable</h1>
-      <a href="/">Retour à la liste</a>
+      <a href="/">Retour à l'accueil</a>
     </main>
   `;
 }
+
+export function match(pattern: string, path: string): Record<string, string> | null {
+  const patternParts = pattern.split("/");
+  const pathParts = path.split("/");
+
+  if (patternParts.length !== pathParts.length) {
+    return null;
+  }
+
+  const params: Record<string, string> = {};
+
+  for (let i = 0; i < patternParts.length; i += 1) {
+    if (patternParts[i].startsWith(":")) {
+      params[patternParts[i].slice(1)] = pathParts[i];
+    } else if (patternParts[i] !== pathParts[i]) {
+      return null;
+    }
+  }
+
+  return params;
+}
+
 // pour cette function recoit path : l'addresse désirée et container : l'endroit ou construire la page
 export function navigate(path: string, container: HTMLElement): void {
   routeStack.push(path);
@@ -39,7 +65,7 @@ export function navigate(path: string, container: HTMLElement): void {
 }
 
 // cette fonction demande au navigateur de revenir à l'entrée précédente.
-export function goBack(_container: HTMLElement): void {
+export function back(_container: HTMLElement): void {
   if (routeStack.length > 1) {
     window.history.back();
   }
