@@ -1,5 +1,6 @@
 import { products } from "../data/products";
-import { goBack } from "../router/stackRouter";
+import { back } from "../router/stackRouter";
+import { binarySearch } from "../algorithms/search";
 
 export function renderProductDetail(
   container: HTMLElement,
@@ -7,16 +8,20 @@ export function renderProductDetail(
   productId: number,
   // void : la fonction ne retourne rien, car elle modifie directement le contenu du container
 ): void {
-  // on cherche le produit correspondant à l'identifiant dans la liste des produits
-   // j'utilise la méthode find() qui retourne le premier élément du tableau
-  const product = products.find((item) => item.id === productId);
+  // on cherche le produit avec la recherche binaire
+  const ids: number[] = [];
+  for (const item of products) {
+    ids.push(item.id);
+  }
+  const index = binarySearch(ids, productId);
+  const product = index === -1 ? undefined : products[index];
 
   // sans cette insctruction, le code continuerait à s'exécuter même si le produit n'est pas trouvé, ce qui provoquerait une erreur
   if (!product) {
     container.innerHTML = `
       <main>
         <h1>Produit introuvable</h1>
-        <a href="/">Retour à la liste</a>
+        <a href="/">Retour à l'accueil</a>
       </main>
     `;
     return;
@@ -42,6 +47,6 @@ export function renderProductDetail(
   const backButton = container.querySelector<HTMLButtonElement>("#back-btn");
       // la partie ?. signifie que si backButton est null, alors on ne fait rien, sinon on ajoute l'événement click
   backButton?.addEventListener("click", () => {
-    goBack(container);
+    back(container);
   });
 }

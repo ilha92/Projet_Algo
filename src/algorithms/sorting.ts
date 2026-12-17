@@ -23,13 +23,14 @@ export function insertionSort<T>(
 
 // cette fonction divise le tableau en sous-tableaux autour d'un pivot et trie récursivement les sous-tableaux
 export function quickSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
-	if (arr.length < 2) return [...arr]
+	if (arr.length < 2) return [...arr] // sa permert de retourner une copie du tableau d'origine si sa taille est inférieure à 2, car il est déjà trié
 
 	const pivotIndex = Math.floor(arr.length / 2)
 	const pivot = arr[pivotIndex]
 	const left: T[] = []
 	const right: T[] = []
 
+	// on utilise une boucle for pour partitionner le tableau en deux sous-tableaux autour du pivot
 	for (let index = 0; index < arr.length; index += 1) {
 		if (index === pivotIndex) continue
 		if (compare(arr[index], pivot) <= 0) left.push(arr[index])
@@ -37,6 +38,7 @@ export function quickSort<T>(arr: T[], compare: (a: T, b: T) => number): T[] {
 	}
 
 	// a gauche du pivot, on met les éléments plus petits ou égaux, à droite les éléments plus grands
+		// les ...: le spread sa permet d'etre dans le meme tableau et de ne pas avoir un tableau de tableau
 	return [...quickSort(left, compare), pivot, ...quickSort(right, compare)]
 }
 
